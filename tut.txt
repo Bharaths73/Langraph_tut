@@ -1,0 +1,23 @@
+LangGraph is an open-source framework built on top of LangChain that allows developers to create stateful, multi-agent applications using graphs of language models. It is particularly useful for building complex, agentic AI systems that involve structured flows, memory, tool usage, and conditional decision-making.
+
+🔍 Key Concepts of LangGraph
+Graph-Based Workflow:
+
+Instead of chaining steps linearly like in LangChain, LangGraph allows you to model workflows as directed graphs, where nodes represent functions (often LLM calls or tools), and edges define transitions based on output or logic.
+
+State Management:
+
+LangGraph provides persistent, evolving state through each node traversal—ideal for multi-turn, dynamic decision-making or memory-aware applications.
+
+Agent Support:
+
+You can build multi-agent systems where different nodes represent agents (e.g., planner, executor, critic). LangGraph manages message-passing and turn-taking between agents.
+
+Control Flow (Loops, Branches):
+
+Unlike vanilla LangChain, LangGraph supports looping, branching, and conditional transitions, enabling recursive and adaptive behavior.
+
+
+
+
+
