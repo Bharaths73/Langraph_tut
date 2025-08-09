@@ -1,11 +1,55 @@
 import streamlit as st
-from backend import chatbot
+from backend import chatbot, getAllThreads
 from langchain_core.messages import HumanMessage
+import uuid
 
-CONFIG={'configurable':{'thread_id':'thread_1'}}
+def generateThreadId():
+    return uuid.uuid4()
+
+def resetChat():
+    thread_id=generateThreadId()
+    st.session_state['thread_id']=thread_id
+    addThread(st.session_state['thread_id'])
+    st.session_state['message_history']=[]
+    
+def addThread(thread_id):
+    if thread_id not in st.session_state['chat_threads']:
+        st.session_state['chat_threads'].append(thread_id)
+
+def loadConversation(thread_id):
+    state = chatbot.get_state(config={'configurable': {'thread_id': thread_id}})
+    return state.values.get('messages', [])
 
 if 'message_history' not in st.session_state:
     st.session_state['message_history']=[]
+
+if 'thread_id' not in st.session_state:
+    st.session_state['thread_id'] = generateThreadId()
+    
+if 'chat_threads' not in st.session_state:
+    st.session_state['chat_threads']=getAllThreads()
+
+addThread(st.session_state['thread_id'])
+
+CONFIG={'configurable':{'thread_id':st.session_state['thread_id']}}
+    
+st.sidebar.title('Langgraph chatbot')
+if st.sidebar.button('New Chat'):
+    resetChat()
+
+st.sidebar.header('My Conversation')
+for thread in st.session_state['chat_threads']:
+    if st.sidebar.button(str(thread)):
+        st.session_state['thread_id']=thread
+        messages=loadConversation(thread)
+        temp_messages=[]
+        for message in messages:
+            if isinstance(message,HumanMessage):
+                role='user'
+            else:
+                role='assistant'
+            temp_messages.append({'role':role,'content':message.content})
+        st.session_state['message_history']=temp_messages
     
 for message in st.session_state['message_history']:
     with st.chat_message(message['role']):
